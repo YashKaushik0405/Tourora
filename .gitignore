@@ -1,0 +1,3 @@
+node_modules/
+backend/data/database.json
+backend/data/database.json.tmp
