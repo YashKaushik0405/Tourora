@@ -23,20 +23,33 @@ Google Identity Services is implemented using Google’s official rendered sign-
 6. Open `http://127.0.0.1:4173`, click **Sign in**, and use **Continue with Google**.
 
 The sign-in modal explains how to configure the Client ID when the setting is missing. Google’s sign-in script and certificate verification require an internet connection. Google’s setup guide requires a web Client ID and allows localhost/IP origins for development: [Google Identity Services setup](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) and [server-side ID token verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).
+
+## Configure the AI planner
+
+Set OPENAI_API_KEY in the same terminal before running npm start. The key is read only by the backend and must not be placed in frontend code or committed. Optionally set OPENAI_MODEL; the default is gpt-5.4-mini. The planner uses the OpenAI Responses API with structured output, validates each generated place and time block against a curated catalog, and limits each signed-in account to five plan requests per minute. Provider API usage may incur charges. Without a key, other Tourora features continue to work.
+
+PowerShell example:
+
+    $env:OPENAI_API_KEY="YOUR_API_KEY"
+    $env:OPENAI_MODEL="gpt-5.4-mini"
+    npm start
+
 ## Included backend features
 
 - Email/password account registration and sign-in with scrypt password hashing.
 - Optional Google sign-in with server-side ID-token signature and audience verification (requires the free web OAuth Client ID above).
 - HttpOnly, same-site session cookies with server-side session records.
 - Account-specific saved places and trip itineraries.
+- AI-generated itinerary schedules with curated place IDs, server-side validation, request timeouts, and per-account rate limits.
 - Create and remove itinerary items, with server-side date and traveller validation.
 - JSON persistence in `backend/data/database.json`; this local database file is ignored by Git.
-- Built-in Node HTTP server and same-origin API. No paid service keys or third-party server dependencies.
+- Built-in Node HTTP server and same-origin API. The AI planner uses an optional OpenAI API key; all other core features work without it. No third-party server dependencies are required.
 
 ## API routes
 
 - `GET /api/health`
-- `GET /api/config`
+- `GET /api/config` (includes AI planner availability)
+- `POST /api/ai/plan` (signed-in users; requires OPENAI_API_KEY)
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/google`, `POST /api/auth/logout`, `GET /api/auth/me`
 - `GET /api/bookings`, `POST /api/bookings`, `DELETE /api/bookings/:id`
 - `GET /api/wishlist`, `PUT /api/wishlist`
