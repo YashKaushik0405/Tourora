@@ -2,7 +2,7 @@
 
 Tourora is a tourism discovery and itinerary-planning web application focused on Jharkhand. It brings destination discovery, local food and culture, festivals, and a personal trip-itinerary demo together in one responsive interface.
 
-> **Project status:** Portfolio/demo application. The itinerary planner saves trip ideas; it does not make real hotel or transport reservations, issue tickets, or process payments.
+> **Project status:** Portfolio/demo application. The AI planner generates suggestions from a curated destination list; the itinerary feature does not make hotel or transport reservations, issue tickets, or process payments.
 
 ## Features
 
@@ -10,7 +10,7 @@ Tourora is a tourism discovery and itinerary-planning web application focused on
 - **Destinations:** Browse destination cards and use the destination search/filter interface.
 - **Food & culture:** Explore food and cultural highlights from the region.
 - **Festivals & events:** Browse the events section.
-- **Trip itinerary planner:** Save a destination, traveller count, and planned date to an account itinerary.
+- **AI trip planner:** Generate a time-blocked Jharkhand itinerary from trip length, start city, pace, budget style, and interests; export activities to a calendar file.
 - **User accounts:** Register and sign in with email/password; optional Google sign-in can be configured with a Google OAuth Web Client ID.
 - **Saved places:** Save and manage places in a personal wishlist.
 - **Dashboard:** View saved places and itinerary items.
@@ -19,7 +19,7 @@ Tourora is a tourism discovery and itinerary-planning web application focused on
 ## Tech Stack
 
 - **Frontend:** HTML5, CSS3, JavaScript
-- **Backend:** Node.js (built-in HTTP modules)
+- **Backend:** Node.js (built-in HTTP modules), OpenAI Responses API integration
 - **Data storage:** JSON file persistence (`backend/data/database.json`)
 - **Authentication:** Email/password with scrypt password hashing; optional Google Identity Services sign-in with server-side ID-token verification
 - **Version control:** Git and GitHub
@@ -37,7 +37,8 @@ Tourora/
 ├── places.html             # Destinations page
 ├── foods.html              # Food and culture page
 ├── events.html             # Festivals and events page
-├── bookings.html           # Trip itinerary planner
+├── bookings.html           # AI itinerary planner and saved trip form
+├── planner.js              # AI plan form, schedule rendering, calendar export
 ├── dashboard.html          # User dashboard
 ├── script.js               # Frontend interactions and API calls
 ├── style.css               # Shared styling and responsive layout
@@ -114,25 +115,35 @@ Email/password registration and sign-in are available through the local backend.
 
 Use the public Client ID value ending in `.apps.googleusercontent.com`. Do not put a client secret in frontend code or commit secrets to GitHub. More details are available in [BACKEND.md](BACKEND.md).
 
+## Configure the AI planner
+
+The AI trip planner uses the OpenAI Responses API. Set OPENAI_API_KEY in the server environment before starting Tourora; the key stays on the backend and must never be committed. You can set OPENAI_MODEL to select another compatible model. Without a key, the rest of Tourora remains available and the AI planner shows a setup message. API use may incur provider charges.
+
+PowerShell example:
+
+    $env:OPENAI_API_KEY="YOUR_API_KEY"
+    $env:OPENAI_MODEL="gpt-5.4-mini"
+    npm start
+
 ## Backend API
 
 The backend exposes these routes:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| `GET` | `/api/health` | Health check |
-| `GET` | `/api/config` | Public client configuration |
-| `POST` | `/api/auth/register` | Register an account |
-| `POST` | `/api/auth/login` | Sign in with email/password |
-| `POST` | `/api/auth/google` | Sign in with a verified Google ID token |
-| `POST` | `/api/auth/logout` | End the current session |
-| `GET` | `/api/auth/me` | Get the current account/session |
-| `GET` | `/api/bookings` | List itinerary items |
-| `POST` | `/api/bookings` | Add an itinerary item |
-| `DELETE` | `/api/bookings/:id` | Remove an itinerary item |
-| `GET` | `/api/wishlist` | Get saved places |
-| `PUT` | `/api/wishlist` | Update saved places |
-
+| GET | /api/health | Health check |
+| GET | /api/config | Public client configuration and AI planner availability |
+| POST | /api/auth/register | Register an account |
+| POST | /api/auth/login | Sign in with email/password |
+| POST | /api/auth/google | Sign in with a verified Google ID token |
+| POST | /api/auth/logout | End the current session |
+| GET | /api/auth/me | Get the current account/session |
+| POST | /api/ai/plan | Generate a validated AI itinerary (signed-in account required) |
+| GET | /api/bookings | List itinerary items |
+| POST | /api/bookings | Add an itinerary item |
+| DELETE | /api/bookings/:id | Remove an itinerary item |
+| GET | /api/wishlist | Get saved places |
+| PUT | /api/wishlist | Update saved places |
 ## Data and Security Notes
 
 - Account and itinerary data are stored locally by the server in `backend/data/database.json` when the application runs. This generated data file is excluded from Git by `.gitignore`.
